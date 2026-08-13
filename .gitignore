@@ -1,0 +1,26 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Temp processing directories
+/uploads/*
+/processed/*
+!/uploads/.gitkeep
+!/processed/.gitkeep
+
+# Environments
+.venv
+env/
+venv/
+
+# Environment files
+.env
+
+# Temp test files
+scratch_test_files/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

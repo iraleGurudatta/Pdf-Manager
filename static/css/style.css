@@ -1,0 +1,65 @@
+/* Custom styles for PDF Craft microservice UI */
+
+/* Tab Buttons Active state */
+.tab-btn.active {
+    background-color: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.35);
+}
+
+.dark .tab-btn.active {
+    background-color: #3b82f6;
+    color: #ffffff;
+    box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.35);
+}
+
+.tab-btn:not(.active) {
+    color: #6b7280;
+}
+
+.dark .tab-btn:not(.active) {
+    color: #9ca3af;
+}
+
+.tab-btn:not(.active):hover {
+    background-color: rgba(229, 231, 235, 0.6);
+    color: #111827;
+}
+
+.dark .tab-btn:not(.active):hover {
+    background-color: rgba(55, 65, 81, 0.6);
+    color: #f9fafb;
+}
+
+/* Dragzone hover state */
+.dropzone.dragover {
+    border-color: #3b82f6 !important;
+    background-color: rgba(59, 130, 246, 0.08) !important;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}

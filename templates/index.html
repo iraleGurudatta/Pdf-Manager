@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Craft - Microservice Utility Suite</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 min-h-screen transition-colors duration-200 flex flex-col font-sans">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-gray-900/80 border-b border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-gradient-to-tr from-brand-600 to-indigo-600 rounded-xl text-white shadow-lg shadow-brand-500/20">
+                    <i data-lucide="file-text" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-brand-600 to-indigo-600 dark:from-brand-400 dark:to-indigo-400 bg-clip-text text-transparent">PDF Craft</h1>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Microservice Suite</p>
+                </div>
+            </div>
+
+            <!-- Header Controls -->
+            <div class="flex items-center space-x-3">
+                <div id="health-badge" class="hidden sm:flex items-center px-3 py-1 text-xs rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
+                    Service Healthy
+                </div>
+
+                <button id="theme-toggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors" title="Toggle Theme">
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+        
+        <!-- Tab Navigation Bar -->
+        <nav class="flex space-x-2 overflow-x-auto pb-4 mb-6 border-b border-gray-200 dark:border-gray-800 scrollbar-none">
+            <button data-tab="merge" class="tab-btn active flex items-center space-x-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>Merge</span>
+            </button>
+            <button data-tab="split" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap">
+                <i data-lucide="scissors" class="w-4 h-4"></i>
+                <span>Split</span>
+            </button>
+            <button data-tab="compress" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap">
+                <i data-lucide="minimize-2" class="w-4 h-4"></i>
+                <span>Compress</span>
+            </button>
+            <button data-tab="convert" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>Convert</span>
+            </button>
+            <button data-tab="watermark" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap">
+                <i data-lucide="stamp" class="w-4 h-4"></i>
+                <span>Watermark</span>
+            </button>
+            <button data-tab="edit-text" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                <span>Edit Text</span>
+            </button>
+            <button data-tab="extract-text" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap">
+                <i data-lucide="file-output" class="w-4 h-4"></i>
+                <span>Extract Text</span>
+            </button>
+        </nav>
+
+        <!-- Global Alert Message -->
+        <div id="global-alert" class="hidden mb-6 p-4 rounded-xl border flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i id="alert-icon" data-lucide="alert-circle" class="w-5 h-5 flex-shrink-0"></i>
+                <span id="alert-message" class="text-sm font-medium"></span>
+            </div>
+            <button onclick="hideAlert()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Tool Cards Content Section -->
+        <div class="relative">
+
+            <!-- 1. MERGE TOOL -->
+            <div id="tool-merge" class="tool-content active bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-100 dark:border-gray-700/50">
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
+                        <i data-lucide="layers" class="text-brand-500"></i>
+                        <span>Merge PDF Files</span>
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Combine multiple PDF documents into a single document in sequential order.</p>
+                </div>
+
+                <!-- Dropzone -->
+                <div data-dropzone="merge" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-8 text-center hover:border-brand-500 dark:hover:border-brand-400 transition-all cursor-pointer bg-gray-50/50 dark:bg-gray-900/50">
+                    <input type="file" id="merge-file-input" multiple accept=".pdf" class="hidden">
+                    <div class="flex flex-col items-center">
+                        <i data-lucide="upload-cloud" class="w-12 h-12 text-brand-500 mb-3 animate-bounce"></i>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Drag & drop your PDF files here, or <span class="text-brand-500 underline">browse</span></p>
+                        <p class="text-xs text-gray-400 mt-1">Select 2 or more PDF files (Max 25MB total)</p>
+                    </div>
+                </div>
+
+                <ul id="merge-file-list" class="mt-4 space-y-2"></ul>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="btn-submit-merge" disabled class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                        <span>Merge Files</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. SPLIT TOOL -->
+            <div id="tool-split" class="tool-content hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-100 dark:border-gray-700/50">
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
+                        <i data-lucide="scissors" class="text-brand-500"></i>
+                        <span>Split PDF Document</span>
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Extract pages, split into range selections, or split every N pages.</p>
+                </div>
+
+                <div data-dropzone="split" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-8 text-center hover:border-brand-500 dark:hover:border-brand-400 transition-all cursor-pointer bg-gray-50/50 dark:bg-gray-900/50">
+                    <input type="file" id="split-file-input" accept=".pdf" class="hidden">
+                    <div class="flex flex-col items-center">
+                        <i data-lucide="upload-cloud" class="w-12 h-12 text-brand-500 mb-3 animate-bounce"></i>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Drag & drop a PDF file here, or <span class="text-brand-500 underline">browse</span></p>
+                    </div>
+                </div>
+
+                <div id="split-file-info" class="hidden mt-4 p-3 bg-brand-50 dark:bg-brand-900/20 rounded-xl flex items-center justify-between">
+                    <span id="split-filename" class="text-sm font-medium text-brand-700 dark:text-brand-300"></span>
+                    <button onclick="clearFileInput('split')" class="text-xs text-red-500 hover:underline">Remove</button>
+                </div>
+
+                <!-- Split Options Form -->
+                <div class="mt-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Split Mode</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <label class="flex items-center space-x-2 p-3 border rounded-xl dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <input type="radio" name="split-mode" value="all" checked class="text-brand-600 focus:ring-brand-500">
+                                <span class="text-sm font-medium">Extract All Pages</span>
+                            </label>
+                            <label class="flex items-center space-x-2 p-3 border rounded-xl dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <input type="radio" name="split-mode" value="range" class="text-brand-600 focus:ring-brand-500">
+                                <span class="text-sm font-medium">Page Range</span>
+                            </label>
+                            <label class="flex items-center space-x-2 p-3 border rounded-xl dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <input type="radio" name="split-mode" value="every-n" class="text-brand-600 focus:ring-brand-500">
+                                <span class="text-sm font-medium">Split Every N Pages</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Mode Specific Inputs -->
+                    <div id="split-opt-range" class="hidden">
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Enter Page Ranges (e.g. 1-3, 5, 7-9)</label>
+                        <input type="text" id="split-range-input" placeholder="1-3, 5, 7-9" class="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm focus:ring-2 focus:ring-brand-500">
+                    </div>
+
+                    <div id="split-opt-every" class="hidden">
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Number of pages per chunk (N)</label>
+                        <input type="number" id="split-n-input" value="2" min="1" class="w-32 px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="btn-submit-split" disabled class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm transition-all disabled:opacity-50 flex items-center space-x-2">
+                        <i data-lucide="scissors" class="w-4 h-4"></i>
+                        <span>Split Document</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. COMPRESS TOOL -->
+            <div id="tool-compress" class="tool-content hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-100 dark:border-gray-700/50">
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
+                        <i data-lucide="minimize-2" class="text-brand-500"></i>
+                        <span>Compress PDF File</span>
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Reduce document file size by optimizing embedded images and streams.</p>
+                </div>
+
+                <div data-dropzone="compress" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-8 text-center hover:border-brand-500 dark:hover:border-brand-400 transition-all cursor-pointer bg-gray-50/50 dark:bg-gray-900/50">
+                    <input type="file" id="compress-file-input" accept=".pdf" class="hidden">
+                    <div class="flex flex-col items-center">
+                        <i data-lucide="upload-cloud" class="w-12 h-12 text-brand-500 mb-3 animate-bounce"></i>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Drag & drop a PDF file here, or <span class="text-brand-500 underline">browse</span></p>
+                    </div>
+                </div>
+
+                <div id="compress-file-info" class="hidden mt-4 p-3 bg-brand-50 dark:bg-brand-900/20 rounded-xl flex items-center justify-between">
+                    <span id="compress-filename" class="text-sm font-medium text-brand-700 dark:text-brand-300"></span>
+                    <button onclick="clearFileInput('compress')" class="text-xs text-red-500 hover:underline">Remove</button>
+                </div>
+
+                <div class="mt-6">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Compression Quality</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="flex flex-col p-4 border rounded-xl dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                            <div class="flex items-center space-x-2">
+                                <input type="radio" name="compress-quality" value="low" class="text-brand-600">
+                                <span class="font-semibold text-sm">Low</span>
+                            </div>
+                            <span class="text-xs text-gray-400 mt-1">Light compression, maximum quality</span>
+                        </label>
+                        <label class="flex flex-col p-4 border rounded-xl dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                            <div class="flex items-center space-x-2">
+                                <input type="radio" name="compress-quality" value="medium" checked class="text-brand-600">
+                                <span class="font-semibold text-sm">Medium</span>
+                            </div>
+                            <span class="text-xs text-gray-400 mt-1">Balanced size & quality (Recommended)</span>
+                        </label>
+                        <label class="flex flex-col p-4 border rounded-xl dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                            <div class="flex items-center space-x-2">
+                                <input type="radio" name="compress-quality" value="high" class="text-brand-600">
+                                <span class="font-semibold text-sm">High</span>
+                            </div>
+                            <span class="text-xs text-gray-400 mt-1">Maximum compression, smaller file</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="btn-submit-compress" disabled class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm transition-all disabled:opacity-50 flex items-center space-x-2">
+                        <i data-lucide="minimize-2" class="w-4 h-4"></i>
+                        <span>Compress PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. CONVERT TOOL -->
+            <div id="tool-convert" class="tool-content hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-100 dark:border-gray-700/50">
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
+                        <i data-lucide="refresh-cw" class="text-brand-500"></i>
+                        <span>Format Converter</span>
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Convert PDF to DOCX / Images, or Images / DOCX to PDF.</p>
+                </div>
+
+                <div data-dropzone="convert" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-8 text-center hover:border-brand-500 dark:hover:border-brand-400 transition-all cursor-pointer bg-gray-50/50 dark:bg-gray-900/50">
+                    <input type="file" id="convert-file-input" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.webp" class="hidden">
+                    <div class="flex flex-col items-center">
+                        <i data-lucide="upload-cloud" class="w-12 h-12 text-brand-500 mb-3 animate-bounce"></i>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Drag & drop files here (.pdf, .docx, .png, .jpg), or <span class="text-brand-500 underline">browse</span></p>
+                    </div>
+                </div>
+
+                <ul id="convert-file-list" class="mt-4 space-y-2"></ul>
+
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Target Format</label>
+                        <select id="convert-target-format" class="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm focus:ring-2 focus:ring-brand-500">
+                            <option value="docx">PDF to DOCX (.docx)</option>
+                            <option value="png">PDF to PNG (.png images zip)</option>
+                            <option value="jpg">PDF to JPG (.jpg images zip)</option>
+                            <option value="pdf">Images / DOCX to PDF (.pdf)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="btn-submit-convert" disabled class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm transition-all disabled:opacity-50 flex items-center space-x-2">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span>Convert Document</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. WATERMARK TOOL -->
+            <div id="tool-watermark" class="tool-content hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-100 dark:border-gray-700/50">
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
+                        <i data-lucide="stamp" class="text-brand-500"></i>
+                        <span>Add Watermark</span>
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Apply text or image overlays with custom position, opacity, and rotation.</p>
+                </div>
+
+                <div data-dropzone="watermark" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-8 text-center hover:border-brand-500 dark:hover:border-brand-400 transition-all cursor-pointer bg-gray-50/50 dark:bg-gray-900/50">
+                    <input type="file" id="watermark-file-input" accept=".pdf" class="hidden">
+                    <div class="flex flex-col items-center">
+                        <i data-lucide="upload-cloud" class="w-12 h-12 text-brand-500 mb-3 animate-bounce"></i>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Drag & drop your PDF file here, or <span class="text-brand-500 underline">browse</span></p>
+                    </div>
+                </div>
+
+                <div id="watermark-file-info" class="hidden mt-4 p-3 bg-brand-50 dark:bg-brand-900/20 rounded-xl flex items-center justify-between">
+                    <span id="watermark-filename" class="text-sm font-medium text-brand-700 dark:text-brand-300"></span>
+                    <button onclick="clearFileInput('watermark')" class="text-xs text-red-500 hover:underline">Remove</button>
+                </div>
+
+                <!-- Watermark Settings Form -->
+                <div class="mt-6 space-y-4">
+                    <div class="flex space-x-4 border-b dark:border-gray-700 pb-3">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="wm-type" value="text" checked class="text-brand-600">
+                            <span class="text-sm font-medium">Text Watermark</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="wm-type" value="image" class="text-brand-600">
+                            <span class="text-sm font-medium">Image Watermark</span>
+                        </label>
+                    </div>
+
+                    <!-- Text Watermark Options -->
+                    <div id="wm-text-options" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Watermark Text</label>
+                            <input type="text" id="wm-text-input" value="CONFIDENTIAL" class="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Font Size</label>
+                            <input type="number" id="wm-fontsize-input" value="42" min="10" max="150" class="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Color</label>
+                            <input type="color" id="wm-color-input" value="#EF4444" class="w-full h-10 rounded-xl cursor-pointer bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Rotation (deg)</label>
+                            <input type="number" id="wm-rotation-input" value="45" min="-180" max="180" class="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+
+                    <!-- Image Watermark Options -->
+                    <div id="wm-image-options" class="hidden">
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Select Watermark Image (.png, .jpg)</label>
+                        <input type="file" id="wm-img-input" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
+                    </div>
+
+                    <!-- Shared Position & Opacity -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Position</label>
+                            <select id="wm-position-input" class="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm focus:ring-2 focus:ring-brand-500">
+                                <option value="center">Center</option>
+                                <option value="tiled">Tiled Across Page</option>
+                                <option value="top-left">Top Left</option>
+                                <option value="top-right">Top Right</option>
+                                <option value="bottom-left">Bottom Left</option>
+                                <option value="bottom-right">Bottom Right</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Opacity: <span id="wm-opacity-val">0.3</span></label>
+                            <input type="range" id="wm-opacity-input" min="0.05" max="1.0" step="0.05" value="0.3" class="w-full mt-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Pages (e.g. 'all' or '1-3, 5')</label>
+                            <input type="text" id="wm-pages-input" value="all" class="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="btn-submit-watermark" disabled class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm transition-all disabled:opacity-50 flex items-center space-x-2">
+                        <i data-lucide="stamp" class="w-4 h-4"></i>
+                        <span>Apply Watermark</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6. EDIT TEXT TOOL -->
+            <div id="tool-edit-text" class="tool-content hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-100 dark:border-gray-700/50">
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
+                        <i data-lucide="edit-3" class="text-brand-500"></i>
+                        <span>PDF Text Editor</span>
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Extract page text blocks, edit content, and reconstruct the PDF with font fallback preserve.</p>
+                </div>
+
+                <div data-dropzone="edit-text" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-8 text-center hover:border-brand-500 dark:hover:border-brand-400 transition-all cursor-pointer bg-gray-50/50 dark:bg-gray-900/50">
+                    <input type="file" id="edit-text-file-input" accept=".pdf" class="hidden">
+                    <div class="flex flex-col items-center">
+                        <i data-lucide="upload-cloud" class="w-12 h-12 text-brand-500 mb-3 animate-bounce"></i>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Drag & drop your PDF file here to extract text blocks, or <span class="text-brand-500 underline">browse</span></p>
+                    </div>
+                </div>
+
+                <div id="edit-text-file-info" class="hidden mt-4 p-3 bg-brand-50 dark:bg-brand-900/20 rounded-xl flex items-center justify-between">
+                    <span id="edit-text-filename" class="text-sm font-medium text-brand-700 dark:text-brand-300"></span>
+                    <button onclick="clearFileInput('edit-text')" class="text-xs text-red-500 hover:underline">Remove</button>
+                </div>
+
+                <!-- Text Blocks Editor Container -->
+                <div id="edit-text-editor-container" class="hidden mt-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Extracted Editable Text Blocks</h3>
+                        <span id="block-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-100 text-brand-800 dark:bg-brand-900/40 dark:text-brand-300"></span>
+                    </div>
+
+                    <div id="text-blocks-list" class="max-h-96 overflow-y-auto space-y-3 p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl border dark:border-gray-700"></div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button id="btn-submit-apply-edits" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm transition-all flex items-center space-x-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Apply Edits & Export PDF</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. EXTRACT TEXT TOOL -->
+            <div id="tool-extract-text" class="tool-content hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-100 dark:border-gray-700/50">
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
+                        <i data-lucide="file-output" class="text-brand-500"></i>
+                        <span>Extract Text & Metadata</span>
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Extract raw plain text or structured layout JSON from PDF documents.</p>
+                </div>
+
+                <div data-dropzone="extract-text" class="dropzone border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-8 text-center hover:border-brand-500 dark:hover:border-brand-400 transition-all cursor-pointer bg-gray-50/50 dark:bg-gray-900/50">
+                    <input type="file" id="extract-text-file-input" accept=".pdf" class="hidden">
+                    <div class="flex flex-col items-center">
+                        <i data-lucide="upload-cloud" class="w-12 h-12 text-brand-500 mb-3 animate-bounce"></i>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Drag & drop your PDF file here, or <span class="text-brand-500 underline">browse</span></p>
+                    </div>
+                </div>
+
+                <div id="extract-text-file-info" class="hidden mt-4 p-3 bg-brand-50 dark:bg-brand-900/20 rounded-xl flex items-center justify-between">
+                    <span id="extract-text-filename" class="text-sm font-medium text-brand-700 dark:text-brand-300"></span>
+                    <button onclick="clearFileInput('extract-text')" class="text-xs text-red-500 hover:underline">Remove</button>
+                </div>
+
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Extraction Format</label>
+                        <select id="extract-format-input" class="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm focus:ring-2 focus:ring-brand-500">
+                            <option value="json">Structured JSON (Page & block objects)</option>
+                            <option value="plain">Plain Text (Inline preview)</option>
+                            <option value="txt">Downloadable Plain Text (.txt file)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="btn-submit-extract" disabled class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm transition-all disabled:opacity-50 flex items-center space-x-2">
+                        <i data-lucide="file-output" class="w-4 h-4"></i>
+                        <span>Extract Content</span>
+                    </button>
+                </div>
+
+                <!-- Text Extraction Output Display -->
+                <div id="extract-output-container" class="hidden mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Extraction Results</h3>
+                    <pre id="extract-output-pre" class="p-4 bg-gray-900 text-green-400 rounded-xl max-h-96 overflow-auto text-xs font-mono"></pre>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Processing Indicator / Modal -->
+        <div id="processing-spinner" class="hidden fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-2xl flex flex-col items-center max-w-sm w-full mx-4 border dark:border-gray-700">
+                <div class="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                <p id="processing-text" class="text-sm font-semibold text-gray-800 dark:text-white">Processing PDF request...</p>
+                <p class="text-xs text-gray-400 mt-1">Please wait while the server completes the operation.</p>
+            </div>
+        </div>
+
+        <!-- Download Modal Result -->
+        <div id="download-result-modal" class="hidden fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-2xl max-w-md w-full mx-4 border dark:border-gray-700 text-center">
+                <div class="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+                </div>
+                <h3 id="res-title" class="text-lg font-bold text-gray-900 dark:text-white mb-1">Operation Complete!</h3>
+                <p id="res-message" class="text-xs text-gray-500 dark:text-gray-400 mb-4"></p>
+                
+                <div id="res-details" class="mb-6 p-3 bg-gray-50 dark:bg-gray-900 rounded-xl text-left text-xs space-y-1.5 font-mono"></div>
+
+                <div class="flex space-x-3 justify-center">
+                    <button onclick="closeDownloadModal()" class="px-4 py-2 rounded-xl bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium text-xs">Close</button>
+                    <a id="res-download-btn" href="#" download class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center space-x-2 shadow-lg shadow-emerald-600/20">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Download File</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200 dark:border-gray-800 py-6 text-center text-xs text-gray-400">
+        <p>PDF Management Microservice &bull; Flask + PyPDF + PDFPlumber + ReportLab</p>
+    </footer>
+
+    <!-- Main JavaScript -->
+    <script src="/static/js/main.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
